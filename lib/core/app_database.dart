@@ -6,13 +6,16 @@ class AppDatabase {
   AppDatabase({this.databasePath});
   Future<Database> get database => _database ??= _openDatabase();
   Future<Database> _openDatabase() async => openDatabase(
-    databasePath ?? join(await getDatabasesPath(), 'easy_movie.db'),
+    databasePath ?? join(await getDatabasesPath(), 'travel_app.db'),
     version: 1,
     onCreate: (db, version) async {
-      await db.execute("""CREATE TABLE favorites (
-        id INTEGER PRIMARY KEY, title TEXT NOT NULL, poster TEXT NOT NULL,
-        director TEXT NOT NULL, year INTEGER NOT NULL, genre TEXT NOT NULL,
-        description TEXT NOT NULL, rating REAL NOT NULL)""");
+      await db.execute("""CREATE TABLE destinations (
+        id TEXT PRIMARY KEY, position INTEGER NOT NULL,
+        image TEXT NOT NULL, title TEXT NOT NULL, country TEXT NOT NULL,
+        city TEXT NOT NULL, type TEXT NOT NULL, best_season TEXT NOT NULL,
+        duration TEXT NOT NULL, price TEXT NOT NULL, rating REAL NOT NULL,
+        synopsis TEXT NOT NULL, highlights TEXT NOT NULL)""");
+      await db.execute('CREATE TABLE catalog_state (id INTEGER PRIMARY KEY)');
     },
   );
   Future<void> close() async {

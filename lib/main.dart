@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'core/service_locator.dart';
+import 'core/theme.dart';
 import 'features/onboarding/onboarding_page.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -10,8 +11,8 @@ class MainApp extends StatelessWidget {
   const MainApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'EasyMovie', debugShowCheckedModeBanner: false,
-    theme: ThemeData(useMaterial3: true, colorSchemeSeed: const Color(0xFF4146A6)),
+    title: 'TravelApp', debugShowCheckedModeBanner: false,
+    theme: AppTheme.light(), darkTheme: AppTheme.dark(), themeMode: ThemeMode.system,
     home: const OnboardingPage(),
   );
 }

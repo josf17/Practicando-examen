@@ -1,5 +1,5 @@
-name: easy_movie
-description: Movie catalog and locally persisted favorites.
+name: travel_app
+description: Travel destinations with persistent offline access.
 publish_to: none
 version: 1.0.0+1
 environment:

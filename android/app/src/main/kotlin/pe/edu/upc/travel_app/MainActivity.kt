@@ -1,4 +1,4 @@
-package pe.edu.upc.easy_movie
+package pe.edu.upc.travel_app
 
 import io.flutter.embedding.android.FlutterActivity
 

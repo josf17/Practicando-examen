@@ -1,70 +1,58 @@
-import 'package:easy_movie/core/service_locator.dart';
-import 'package:easy_movie/main.dart';
-import 'package:easy_movie/features/home/domain/movie.dart';
-import 'package:easy_movie/features/home/domain/movie_repository.dart';
-import 'package:easy_movie/features/home/application/get_movies_use_case.dart';
-import 'package:easy_movie/features/home/presentation/home_view_model.dart';
-import 'package:easy_movie/features/favorites/domain/favorite_repository.dart';
-import 'package:easy_movie/features/favorites/application/get_favorites_use_case.dart';
-import 'package:easy_movie/features/favorites/application/toggle_favorite_use_case.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travel_app/core/service_locator.dart';
+import 'package:travel_app/main.dart';
+import 'package:travel_app/features/destinations/domain/destination.dart';
+import 'package:travel_app/features/destinations/domain/destination_catalog.dart';
+import 'package:travel_app/features/destinations/domain/destination_repository.dart';
+import 'package:travel_app/features/destinations/application/get_destinations_use_case.dart';
+import 'package:travel_app/features/destinations/presentation/destination_view_model.dart';
 
-const sample = Movie(id: 1, title: 'Sample movie', poster: 'https://example.com/poster.jpg',
-  director: 'Sample director', year: 2026, genre: 'Drama', description: 'Synopsis', rating: 8.5);
-class Catalog implements MovieRepository {
+class Catalog implements DestinationRepository {
   @override
-  Future<List<Movie>> getMovies() async => [sample];
-}
-class Favorites implements FavoriteRepository {
-  final List<Movie> movies = [];
-  @override
-  Future<List<Movie>> getFavorites() async => List.of(movies);
-  @override
-  Future<void> addFavorite(Movie movie) async { movies.add(movie); }
-  @override
-  Future<void> removeFavorite(int id) async { movies.removeWhere((movie) => movie.id == id); }
+  Future<DestinationCatalog> getDestinations() async => DestinationCatalog(
+    fromCache: true, destinations: [Destination(id: '1', image: 'https://example.com/image.jpg',
+      title: 'Test destination', country: 'Country', city: 'City', type: 'Nature',
+      bestSeason: 'Spring', duration: '3 days', price: '100 USD', rating: 4.5,
+      synopsis: 'Test synopsis', highlights: ['Lake', 'Mountain'])]);
 }
 void main() {
-  testWidgets('onboarding, details, favorites, deletion and back navigation', (tester) async {
-    final favorites = Favorites();
-    final model = HomeViewModel(
-      getMovies: GetMoviesUseCase(repository: Catalog()),
-      getFavorites: GetFavoritesUseCase(repository: favorites),
-      toggleFavorite: ToggleFavoriteUseCase(repository: favorites));
-    getIt.registerSingleton<HomeViewModel>(model);
+  testWidgets('onboarding replaces its route and detail returns to the catalog', (tester) async {
+    final model = DestinationViewModel(getDestinations: GetDestinationsUseCase(repository: Catalog()));
+    getIt.registerSingleton<DestinationViewModel>(model);
     addTearDown(() async { await getIt.reset(); model.dispose(); });
     await tester.pumpWidget(const MainApp());
-    expect(find.text('Bienvenido a EasyMovie'), findsOneWidget);
+    expect(find.text('Bienvenido a TravelApp'), findsOneWidget);
     await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
-    expect(find.text('Sample movie'), findsOneWidget);
-    expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 0);
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-    expect(navigator.canPop(), isFalse);
-    await tester.tap(find.text('Sample movie'));
+    expect(find.text('Test destination'), findsOneWidget);
+    expect(find.text('País: Country'), findsOneWidget);
+    expect(find.text('Ciudad: City'), findsOneWidget);
+    expect(find.text('Tipo: Nature'), findsOneWidget);
+    expect(find.text('Mostrando destinos guardados.'), findsOneWidget);
+    expect(tester.state<NavigatorState>(find.byType(Navigator)).canPop(), isFalse);
+    await tester.tap(find.text('Test destination'));
     await tester.pumpAndSettle();
-    expect(find.text('Director: Sample director'), findsOneWidget);
-    expect(find.text('Género: Drama'), findsOneWidget);
-    expect(find.text('Synopsis'), findsOneWidget);
-    await tester.ensureVisible(find.text('Marcar como favorita'));
-    await tester.tap(find.text('Marcar como favorita'));
-    await tester.pumpAndSettle();
-    expect(find.text('Quitar de favoritos'), findsOneWidget);
-    await tester.tap(find.text('Quitar de favoritos'));
-    await tester.pumpAndSettle();
-    expect(find.text('Marcar como favorita'), findsOneWidget);
-    await tester.tap(find.text('Marcar como favorita'));
-    await tester.pumpAndSettle();
+    expect(find.text('Mejor temporada: Spring'), findsOneWidget);
+    expect(find.text('Duración: 3 days'), findsOneWidget);
+    expect(find.text('Precio: 100 USD'), findsOneWidget);
+    expect(find.text('Calificación: 4.5'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('• Mountain'), 200,
+      scrollable: find.byType(Scrollable).last);
+    expect(find.text('Test synopsis'), findsOneWidget);
+    expect(find.text('• Lake'), findsOneWidget);
+    expect(find.text('• Mountain'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Sample movie'), findsOneWidget);
-    await tester.tap(find.text('Favoritos'));
-    await tester.pumpAndSettle();
-    expect(find.text('Sample movie'), findsOneWidget);
-    await tester.tap(find.byTooltip('Eliminar de favoritos'));
-    await tester.pumpAndSettle();
-    expect(find.text('Aún no tienes películas favoritas.'), findsOneWidget);
-    expect(await favorites.getFavorites(), isEmpty);
+    expect(find.text('Destinos'), findsOneWidget);
+    expect(find.text('Bienvenido a TravelApp'), findsNothing);
+  });
+  testWidgets('uses the shared dark theme when the device is dark', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpWidget(const MainApp());
+    final context = tester.element(find.text('Continuar'));
+    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(Theme.of(context).useMaterial3, isTrue);
   });
 }
