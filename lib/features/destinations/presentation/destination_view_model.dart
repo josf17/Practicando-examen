@@ -22,7 +22,15 @@ class DestinationViewModel extends ChangeNotifier {
       errorMessage = 'El servicio de destinos aún no está configurado.';
     } on CatalogUnavailableException {
       errorMessage = 'Se necesita acceso a Internet para cargar los destinos por primera vez.';
-    } catch (_) {
+    } on CatalogDataException {
+      errorMessage = 'El servicio devolvió datos de destinos con un formato inesperado.';
+    } on CatalogServiceException {
+      errorMessage = 'El servicio de destinos no está disponible. Intenta nuevamente.';
+    } catch (error, stackTrace) {
+      if (kDebugMode) {
+        debugPrint('Destination loading or storage failed: $error');
+        debugPrintStack(stackTrace: stackTrace);
+      }
       errorMessage = 'No se pudieron cargar o guardar los destinos. Intenta nuevamente.';
     } finally {
       isLoading = false;

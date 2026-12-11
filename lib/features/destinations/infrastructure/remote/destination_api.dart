@@ -18,7 +18,7 @@ class DestinationApi {
     // Only one listing request. Detail pages use the same downloaded objects.
     final response = await client.get(uri).timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
-      throw Exception('Destination service returned ${response.statusCode}');
+      throw CatalogServiceException(response.statusCode);
     }
     final rows = jsonDecode(utf8.decode(response.bodyBytes)) as List;
     return rows.map((row) => DestinationDto.fromJson(row as Map<String, dynamic>)).toList();

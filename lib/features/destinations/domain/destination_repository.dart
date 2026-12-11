@@ -4,3 +4,11 @@ abstract class DestinationRepository {
 }
 class CatalogUnavailableException implements Exception {}
 class CatalogConfigurationException implements Exception {}
+
+class CatalogDataException implements Exception {}
+class CatalogServiceException implements Exception {
+  final int statusCode;
+  const CatalogServiceException(this.statusCode);
+  @override
+  String toString() => 'Destination service returned HTTP $statusCode';
+}

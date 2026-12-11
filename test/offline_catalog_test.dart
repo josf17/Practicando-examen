@@ -72,6 +72,16 @@ void main() {
       throw http.ClientException('offline');
     })).getDestinations(), throwsA(isA<CatalogUnavailableException>()));
   });
+  test('invalid response fields are not reported as no Internet', () async {
+    await expectLater(repository(MockClient((_) async =>
+      http.Response(jsonEncode([{'id': 1}]), 200))).getDestinations(),
+      throwsA(isA<CatalogDataException>()));
+  });
+  test('HTTP errors preserve the service status instead of reporting no Internet', () async {
+    await expectLater(repository(MockClient((_) async =>
+      http.Response('', 503))).getDestinations(),
+      throwsA(isA<CatalogServiceException>().having((error) => error.statusCode, 'statusCode', 503)));
+  });
   test('missing endpoint is a configuration problem rather than fake content', () async {
     final missing = DestinationRepositoryImpl(dao: dao,
       api: DestinationApi(client: MockClient((_) async => throw StateError('unexpected request')),
