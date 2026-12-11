@@ -15,7 +15,6 @@ class DestinationApi {
         (uri.scheme != 'https' && uri.scheme != 'http')) {
       throw CatalogConfigurationException();
     }
-    // Only one listing request. Detail pages use the same downloaded objects.
     final response = await client.get(uri).timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
       throw CatalogServiceException(response.statusCode);
@@ -27,8 +26,7 @@ class DestinationApi {
   List<dynamic> _destinationRows(Object? payload) {
     if (payload is List) return payload;
     if (payload is Map<String, dynamic>) {
-      // Accept an envelope only when its destination collection is unambiguous.
-      // Metadata arrays must not be mistaken for the downloaded catalog.
+     
       final collections = payload.values.whereType<List>().where((items) =>
         items.every((item) => item is Map<String, dynamic> &&
           item.containsKey('id') && item.containsKey('title'))).toList();

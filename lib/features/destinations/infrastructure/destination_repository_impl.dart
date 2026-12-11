@@ -31,7 +31,6 @@ class DestinationRepositoryImpl implements DestinationRepository {
       }
       rethrow;
     }
-    // A successful download is not reported complete until the whole catalog is saved.
     await dao.saveDestinations(destinations);
     return DestinationCatalog(destinations: destinations, fromCache: false);
   }
