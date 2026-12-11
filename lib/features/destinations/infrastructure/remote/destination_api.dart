@@ -20,7 +20,23 @@ class DestinationApi {
     if (response.statusCode != 200) {
       throw CatalogServiceException(response.statusCode);
     }
-    final rows = jsonDecode(utf8.decode(response.bodyBytes)) as List;
+    final rows = _destinationRows(jsonDecode(utf8.decode(response.bodyBytes)));
     return rows.map((row) => DestinationDto.fromJson(row as Map<String, dynamic>)).toList();
   }
+
+  List<dynamic> _destinationRows(Object? payload) {
+    if (payload is List) return payload;
+    if (payload is Map<String, dynamic>) {
+      // Accept an envelope only when its destination collection is unambiguous.
+      // Metadata arrays must not be mistaken for the downloaded catalog.
+      final collections = payload.values.whereType<List>().where((items) =>
+        items.every((item) => item is Map<String, dynamic> &&
+          item.containsKey('id') && item.containsKey('title'))).toList();
+      if (collections.length == 1) return collections.single;
+      throw FormatException(
+        'Expected one destination collection; response keys: ${payload.keys.join(', ')}');
+    }
+    throw const FormatException('Expected a destination list or an object containing it');
+  }
+
 }
