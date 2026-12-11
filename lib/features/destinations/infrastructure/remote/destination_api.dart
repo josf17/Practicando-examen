@@ -20,9 +20,7 @@ class DestinationApi {
     if (response.statusCode != 200) {
       throw Exception('Destination service returned ${response.statusCode}');
     }
-    final json = jsonDecode(utf8.decode(response.bodyBytes));
-    // Provisional envelope, to be confirmed when the real API is supplied.
-    final rows = json is List ? json : (json as Map<String, dynamic>)['results'] as List;
+    final rows = jsonDecode(utf8.decode(response.bodyBytes)) as List;
     return rows.map((row) => DestinationDto.fromJson(row as Map<String, dynamic>)).toList();
   }
 }

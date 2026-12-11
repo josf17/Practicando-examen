@@ -1,30 +1,61 @@
 import '../../domain/destination.dart';
 
-// Provisional contract: confirm these keys against the backend documentation
-// when the instructor provides it. There is no supplied API contract yet.
 class DestinationDto {
-  final Map<String, dynamic> data;
-  const DestinationDto(this.data);
-  factory DestinationDto.fromJson(Map<String, dynamic> json) => DestinationDto(json);
-  String _requiredText(String key) {
-    final value = data[key];
-    if (value is! String && value is! num) {
-      throw FormatException('Missing or invalid destination field: $key');
-    }
-    return value.toString();
-  }
+  final int id;
+  final String posterPath;
+  final String title;
+  final String country;
+  final String city;
+  final String type;
+  final String bestSeason;
+  final int durationDays;
+  final double priceUSD;
+  final double rating;
+  final String overview;
+  final List<String> highlights;
+
+  const DestinationDto({
+    required this.id,
+    required this.posterPath,
+    required this.title,
+    required this.country,
+    required this.city,
+    required this.type,
+    required this.bestSeason,
+    required this.durationDays,
+    required this.priceUSD,
+    required this.rating,
+    required this.overview,
+    required this.highlights,
+  });
+
+  factory DestinationDto.fromJson(Map<String, dynamic> json) => DestinationDto(
+    id: (json['id'] as num).toInt(),
+    posterPath: json['posterPath'] as String,
+    title: json['title'] as String,
+    country: json['country'] as String,
+    city: json['city'] as String,
+    type: json['type'] as String,
+    bestSeason: json['bestSeason'] as String,
+    durationDays: (json['durationDays'] as num).toInt(),
+    priceUSD: (json['priceUSD'] as num).toDouble(),
+    rating: (json['rating'] as num).toDouble(),
+    overview: json['overview'] as String,
+    highlights: (json['highlights'] as List).cast<String>(),
+  );
+
   Destination toDestination() => Destination(
-    id: _requiredText('id'),
-    image: data['image'] as String,
-    title: data['title'] as String,
-    country: data['country'] as String,
-    city: data['city'] as String,
-    type: data['type'] as String,
-    bestSeason: data['bestSeason'] as String,
-    duration: _requiredText('duration'),
-    price: _requiredText('price'),
-    rating: (data['rating'] as num).toDouble(),
-    synopsis: data['synopsis'] as String,
-    highlights: (data['highlights'] as List).cast<String>(),
+    id: id.toString(),
+    image: posterPath,
+    title: title,
+    country: country,
+    city: city,
+    type: type,
+    bestSeason: bestSeason,
+    duration: '$durationDays ${durationDays == 1 ? 'día' : 'días'}',
+    price: '${priceUSD.toStringAsFixed(2)} USD',
+    rating: rating,
+    synopsis: overview,
+    highlights: highlights,
   );
 }

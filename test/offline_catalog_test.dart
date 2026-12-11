@@ -10,12 +10,12 @@ import 'package:travel_app/features/destinations/infrastructure/destination_repo
 import 'package:travel_app/features/destinations/infrastructure/local/destination_dao.dart';
 import 'package:travel_app/features/destinations/infrastructure/remote/destination_api.dart';
 
-// Test fixture for the provisional contract, not real backend data.
+// Synthetic test records using the response fields shown in Swagger.
 Map<String, dynamic> record(int id) => {
-  'id': id, 'image': 'https://example.com/$id.jpg', 'title': 'Destination $id',
+  'id': id, 'posterPath': 'https://example.com/$id.jpg', 'title': 'Destination $id',
   'country': 'Country', 'city': 'City', 'type': 'Nature',
-  'bestSeason': 'Spring', 'duration': '3 days', 'price': '100 USD',
-  'rating': 4.5, 'synopsis': 'Destination description',
+  'bestSeason': 'Spring', 'durationDays': 3, 'priceUSD': 100,
+  'rating': 4.5, 'overview': 'Destination description',
   'highlights': ['Mountain', 'Lake'],
 };
 void main() {
@@ -39,7 +39,7 @@ void main() {
     final remote = repository(MockClient((request) async {
       calls++;
       expect(request.url.path, '/destinations');
-      return http.Response(jsonEncode({'results': [record(1), record(2)]}), 200);
+      return http.Response(jsonEncode([record(1), record(2)]), 200);
     }));
     final online = await remote.getDestinations();
     expect(online.fromCache, isFalse);
@@ -61,8 +61,8 @@ void main() {
     expect(saved.city, 'City');
     expect(saved.type, 'Nature');
     expect(saved.bestSeason, 'Spring');
-    expect(saved.duration, '3 days');
-    expect(saved.price, '100 USD');
+    expect(saved.duration, '3 días');
+    expect(saved.price, '100.00 USD');
     expect(saved.rating, 4.5);
     expect(saved.synopsis, 'Destination description');
     expect(saved.highlights, ['Mountain', 'Lake']);
