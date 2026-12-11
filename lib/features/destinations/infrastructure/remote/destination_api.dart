@@ -3,9 +3,11 @@ import 'package:http/http.dart' as http;
 import '../../domain/destination_repository.dart';
 import 'destination_dto.dart';
 class DestinationApi {
+  static const String defaultEndpoint =
+      'https://destinationapp-h4e8dvace3fqffbb.eastus-01.azurewebsites.net/api/destinations';
   final http.Client client;
   final String endpoint;
-  const DestinationApi({required this.client, required this.endpoint});
+  const DestinationApi({required this.client, this.endpoint = defaultEndpoint});
 
   Future<List<DestinationDto>> getDestinations() async {
     final uri = Uri.tryParse(endpoint);
