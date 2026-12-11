@@ -9,8 +9,8 @@ class OnboardingPage extends StatelessWidget {
     body: SafeArea(child: Center(child: SingleChildScrollView(
       padding: const EdgeInsets.all(32),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Image.asset('assets/images/welcome.png', width: 240, height: 240,
-          semanticLabel: 'Paisaje de montañas y un avión'),
+        Image.asset('assets/images/background.png', height: 320, fit: BoxFit.contain,
+          semanticLabel: 'Viajeros explorando una ciudad junto al mar'),
         const SizedBox(height: 32),
         Text('Bienvenido a TravelApp', textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineMedium),
